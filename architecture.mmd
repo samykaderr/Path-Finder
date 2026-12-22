@@ -1,43 +1,54 @@
 flowchart TB
     subgraph Entry
-        App[App (JavaFX Application)]
+        App[App (JavaFX Application)<br/>60/80/100, animation, replanification,<br/>comparateur, benchmark intégré]
     end
 
     subgraph Model
-        Grid[Grid<br/>rows, cols, obstacles, start, goal<br/>neighbors(), isFree()]
-        Position[Position (record)<br/>row, col<br/>manhattanTo()]
+        Grid[Grid<br/>start, goal, invariants<br/>isFree(), neighbors()]
+        Compact[CompactGridIndex (personnalisé)<br/>index = row*cols+col<br/>BitSet obstacles + int[] primitifs]
+        Position[Position (record)<br/>row, col, manhattanTo()]
+        GridFactory[GridFactory<br/>scénarios déterministes]
     end
 
     subgraph Algorithm
-        PathFinder[«interface» PathFinder<br/>find(Grid): PathResult]
-        Bfs[BfsPathFinder<br/>Niveau 1]
-        AStar[AStarPathFinder<br/>Niveau 3 (time-bounded)]
-        PathResult[PathResult (record)<br/>algorithmName, path,<br/>visitedCount, timeMillis]
+        PathFinder[«interface» PathFinder<br/>find(Grid): PathResult<br/>defaultBudgetMillis = m]
+        Bfs[BfsPathFinder<br/>file FIFO int[]]
+        AStar[AStarPathFinder<br/>f = g + h, Manhattan]
+        BiAStar[BidirectionalAStarPathFinder<br/>PERSONNALISÉ : Bi-A* optimal]
+        Adaptive[AdaptivePathFinder<br/>SÉLECTION DYNAMIQUE + bascule BFS]
+        PathResult[PathResult<br/>path, visitedCount, visitedBits,<br/>timeNanos, timedOut]
+        Benchmark[Benchmark<br/>20 mesures / cas, limite m ms]
+        Support[IndexSearchSupport]
     end
 
     subgraph View
-        GridView[GridView (Canvas)<br/>draw grid/obstacles/path/markers<br/>cellAt(x,y)]
-    end
-
-    subgraph Build
-        Maven[Maven 3.9+ / JDK 21]
-        JavaFX[JavaFX 21.0.3 controls+fxml]
-        JUnit[JUnit Jupiter 5.10.3]
+        GridView[GridView (Canvas)<br/>parcours BitSet sans allocation<br/>cellAt(x,y)]
     end
 
     App --> Grid
     App --> GridView
-    App --> PathFinder
-    GridView --> Grid
+    App --> Adaptive
+    App --> Benchmark
+    Grid --> Compact
+    Compact --> Position
+    GridFactory --> Grid
     PathFinder <|.. Bfs
     PathFinder <|.. AStar
-    Bfs --> Grid
-    AStar --> Grid
+    PathFinder <|.. BiAStar
+    PathFinder <|.. Adaptive
+    Adaptive --> Bfs
+    Adaptive --> AStar
+    Adaptive --> BiAStar
+    Bfs --> Compact
+    AStar --> Compact
+    BiAStar --> Compact
     Bfs --> PathResult
     AStar --> PathResult
-    App -. selectedFinder() .-> Bfs
-    App -. selectedFinder() .-> AStar
-    Position --> Grid
-    Position --> PathResult
-    Maven --> JavaFX
-    Maven --> JUnit
+    BiAStar --> PathResult
+    Benchmark --> GridFactory
+    Benchmark --> PathFinder
+    Bfs --> Support
+    AStar --> Support
+    BiAStar --> Support
+    GridView --> Compact
+    GridView --> PathResult

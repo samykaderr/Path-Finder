@@ -1,5 +1,7 @@
 # Roadmap 3 jours — Thème 2 : Navigation intelligente d'un robot
 
+> **⚠ Mise à jour selon `exiigence1.txt` :** les cibles initiales (grille 15×20/30×30, budget fixe 100 ms) ont été portées à **60×60 minimum**, budget **m ms**, **sélection dynamique** et **algorithme + structure de données personnalisés** (`CompactGridIndex`, `BidirectionalAStarPathFinder`, `AdaptivePathFinder`). Voir le rapport final dans [`docs/RAPPORT.md`](docs/RAPPORT.md) et le benchmark dans `algorithm/Benchmark.java`.
+
 > **Thème :** 2 — Navigation intelligente d'un robot dans un environnement dynamique
 > **Stack :** Java 21 + JavaFX 21 + Maven
 > **Objectif visé :** Niveau 3 (13 pts N1 + 3 pts N2 + 4 pts N3 = 20/20)

@@ -5,31 +5,50 @@ import com.miniprojet.robot.model.Position;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+
+import java.util.BitSet;
+import java.util.List;
 
 /**
- * Affichage de la grille : obstacles, départ, destination, robot
+ * Affichage de la grille : obstacles, départ, destination, robot, cases visitées
  * et chemin dessiné sous forme de ligne continue.
+ *
+ * <p>La taille de cellule est calculée pour que toute grille (60×60, 80×80,
+ * 100×100…) tienne dans la zone d'affichage, et les obstacles sont parcourus
+ * via {@link Grid#obstacleIndices()} sans construire de {@code Set} à chaque frame.</p>
  */
 public class GridView extends Canvas {
 
     private final Grid grid;
-    private java.util.List<Position> path = java.util.List.of();
+    private final double cellSize;
+    private List<Position> path = List.of();
     private Position robotPosition;
+    private BitSet visitedBits = new BitSet();
 
     public GridView(Grid grid) {
+        this(grid, 620);
+    }
+
+    public GridView(Grid grid, double displayPixels) {
         this.grid = grid;
         this.robotPosition = grid.getStart();
-        setWidth(grid.getCols() * cellSize());
-        setHeight(grid.getRows() * cellSize());
+        this.cellSize = Math.max(3.0, displayPixels / Math.max(grid.rows(), grid.cols()));
+        setWidth(grid.cols() * cellSize);
+        setHeight(grid.rows() * cellSize);
         draw();
     }
 
-    public int cellSize() {
-        return 32;
+    public double cellSize() { return cellSize; }
+
+    public void setPath(List<Position> path) {
+        this.path = path == null ? List.of() : path;
+        draw();
     }
 
-    public void setPath(java.util.List<Position> path) {
-        this.path = path == null ? java.util.List.of() : path;
+    /** Cases visitées sous forme de bits d'index (aucune conversion en objets). */
+    public void setVisitedBits(BitSet visitedBits) {
+        this.visitedBits = visitedBits == null ? new BitSet() : visitedBits;
         draw();
     }
 
@@ -38,43 +57,49 @@ public class GridView extends Canvas {
         draw();
     }
 
-    public Position getRobotPosition() {
-        return robotPosition;
-    }
+    public Position getRobotPosition() { return robotPosition; }
 
     /** Convertit un clic (coordonnées canvas) en case de la grille. */
     public Position cellAt(double x, double y) {
-        int col = (int) (x / cellSize());
-        int row = (int) (y / cellSize());
+        int col = (int) (x / cellSize);
+        int row = (int) (y / cellSize);
         Position p = new Position(row, col);
         return grid.inBounds(p) ? p : null;
     }
 
     public void draw() {
         GraphicsContext gc = getGraphicsContext2D();
-        int cs = cellSize();
+        double cs = cellSize;
         gc.setFill(Color.WHITE);
         gc.fillRect(0, 0, getWidth(), getHeight());
 
         // Grille
         gc.setStroke(Color.LIGHTGRAY);
-        for (int r = 0; r <= grid.getRows(); r++) {
+        gc.setLineWidth(0.6);
+        for (int r = 0; r <= grid.rows(); r++) {
             gc.strokeLine(0, r * cs, getWidth(), r * cs);
         }
-        for (int c = 0; c <= grid.getCols(); c++) {
+        for (int c = 0; c <= grid.cols(); c++) {
             gc.strokeLine(c * cs, 0, c * cs, getHeight());
         }
 
-        // Obstacles
+        // Cases explorées (option visuelle pour la démo N3) : parcours direct des bits
+        gc.setFill(Color.rgb(255, 225, 90, 0.65));
+        visitedBits.stream().forEach(i -> {
+            if (!grid.hasObstacle(i)) {
+                gc.fillRect(grid.colOf(i) * cs + 0.5, grid.rowOf(i) * cs + 0.5, cs - 1, cs - 1);
+            }
+        });
+
+        // Obstacles : parcours direct des bits, sans allocation
         gc.setFill(Color.DARKGRAY);
-        for (Position obstacle : grid.getObstacles()) {
-            gc.fillRect(obstacle.col() * cs + 1, obstacle.row() * cs + 1, cs - 2, cs - 2);
-        }
+        grid.obstacleIndices().forEach(i ->
+                gc.fillRect(grid.colOf(i) * cs + 0.5, grid.rowOf(i) * cs + 0.5, cs - 1, cs - 1));
 
         // Chemin : ligne joignant les centres des cases
-        if (path != null && path.size() > 1) {
+        if (path.size() > 1) {
             gc.setStroke(Color.DODGERBLUE);
-            gc.setLineWidth(4);
+            gc.setLineWidth(Math.max(1.5, cs * 0.3));
             gc.beginPath();
             for (int i = 0; i < path.size(); i++) {
                 double x = path.get(i).col() * cs + cs / 2.0;
@@ -100,12 +125,13 @@ public class GridView extends Canvas {
         if (p == null) {
             return;
         }
-        int cs = cellSize();
+        double cs = cellSize;
         double x = p.col() * cs;
         double y = p.row() * cs;
         gc.setFill(color);
-        gc.fillOval(x + 3, y + 3, cs - 6, cs - 6);
+        gc.fillOval(x + 1, y + 1, cs - 2, cs - 2);
+        gc.setFont(Font.font(Math.max(7.0, cs * 0.65)));
         gc.setFill(Color.WHITE);
-        gc.fillText(label, x + cs / 2.0 - 3, y + cs / 2.0 + 4);
+        gc.fillText(label, x + cs * 0.3, y + cs * 0.72);
     }
 }
