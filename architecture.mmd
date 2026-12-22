@@ -1,0 +1,43 @@
+flowchart TB
+    subgraph Entry
+        App[App (JavaFX Application)]
+    end
+
+    subgraph Model
+        Grid[Grid<br/>rows, cols, obstacles, start, goal<br/>neighbors(), isFree()]
+        Position[Position (record)<br/>row, col<br/>manhattanTo()]
+    end
+
+    subgraph Algorithm
+        PathFinder[«interface» PathFinder<br/>find(Grid): PathResult]
+        Bfs[BfsPathFinder<br/>Niveau 1]
+        AStar[AStarPathFinder<br/>Niveau 3 (time-bounded)]
+        PathResult[PathResult (record)<br/>algorithmName, path,<br/>visitedCount, timeMillis]
+    end
+
+    subgraph View
+        GridView[GridView (Canvas)<br/>draw grid/obstacles/path/markers<br/>cellAt(x,y)]
+    end
+
+    subgraph Build
+        Maven[Maven 3.9+ / JDK 21]
+        JavaFX[JavaFX 21.0.3 controls+fxml]
+        JUnit[JUnit Jupiter 5.10.3]
+    end
+
+    App --> Grid
+    App --> GridView
+    App --> PathFinder
+    GridView --> Grid
+    PathFinder <|.. Bfs
+    PathFinder <|.. AStar
+    Bfs --> Grid
+    AStar --> Grid
+    Bfs --> PathResult
+    AStar --> PathResult
+    App -. selectedFinder() .-> Bfs
+    App -. selectedFinder() .-> AStar
+    Position --> Grid
+    Position --> PathResult
+    Maven --> JavaFX
+    Maven --> JUnit
