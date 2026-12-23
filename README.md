@@ -4,7 +4,7 @@ Application JavaFX de recherche de **plus court chemin sous contrainte de temps*
 
 ## Prérequis et lancement
 
-- JDK 21+ et Maven 3.9+ **ou** le wrapper fourni (`mvnw.cmd`).
+- JDK 25+ et Maven 3.9+ **ou** le wrapper fourni (`mvnw.cmd`).
 - Sur Windows, si `JAVA_HOME` n'est pas défini :
   `$env:JAVA_HOME = "C:\Program Files\java\jdk-25"`
 
