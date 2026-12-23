@@ -25,6 +25,7 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -32,7 +33,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.Separator;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Toggle;
@@ -40,8 +41,11 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -70,6 +74,7 @@ public class App extends Application {
     private CheckBox showVisitedCheck;
     private ToggleGroup modeGroup;
     private BorderPane root;
+    private StackPane gridArea;
     private Stage comparisonWindow;
     private TextArea comparisonArea;
     private double stepMillis = DEFAULT_STEP_MILLIS;
@@ -91,14 +96,19 @@ public class App extends Application {
 
         Button launchButton = new Button("Lancer le robot");
         launchButton.setOnAction(e -> launchRobot());
+        launchButton.setStyle(buttonStyle("#0F766E", "#FFFFFF"));
         Button pauseButton = new Button("Pause / Reprise");
         pauseButton.setOnAction(e -> togglePause());
+        pauseButton.setStyle(buttonStyle("#2563EB", "#FFFFFF"));
         Button resetButton = new Button("Reset");
         resetButton.setOnAction(e -> reset());
+        resetButton.setStyle(buttonStyle("#334155", "#FFFFFF"));
         Button randomButton = new Button("Obstacles aleatoires");
         randomButton.setOnAction(e -> randomizeObstacles());
+        randomButton.setStyle(buttonStyle("#475569", "#FFFFFF"));
         Button compareButton = new Button("Comparer les algorithmes");
         compareButton.setOnAction(e -> compareAlgorithms());
+        compareButton.setStyle(buttonStyle("#7C3AED", "#FFFFFF"));
         Button benchmarkButton = new Button("Benchmark officiel");
         benchmarkButton.setOnAction(e -> runBenchmark());
 
@@ -115,17 +125,19 @@ public class App extends Application {
                 MIN_STEP_MILLIS + MAX_STEP_MILLIS - DEFAULT_STEP_MILLIS);
         speedSlider.setShowTickLabels(false);
         speedSlider.setShowTickMarks(false);
-        speedSlider.setPrefWidth(140);
+        speedSlider.setMaxWidth(Double.MAX_VALUE);
         speedSlider.setTooltip(new Tooltip("Vitesse du robot : - lent, + rapide"));
         speedSlider.valueProperty().addListener((obs, oldV, newV) ->
                 updateAnimationSpeed(MIN_STEP_MILLIS + MAX_STEP_MILLIS - newV.doubleValue()));
 
         Button slowerButton = new Button("-");
+        slowerButton.setStyle(buttonStyle("#334155", "#FFFFFF"));
         slowerButton.setTooltip(new Tooltip("Diminuer la vitesse"));
         slowerButton.setOnAction(e -> speedSlider.setValue(
                 Math.max(speedSlider.getMin(), speedSlider.getValue() - 20)));
 
         Button fasterButton = new Button("+");
+        fasterButton.setStyle(buttonStyle("#334155", "#FFFFFF"));
         fasterButton.setTooltip(new Tooltip("Augmenter la vitesse"));
         fasterButton.setOnAction(e -> speedSlider.setValue(
                 Math.min(speedSlider.getMax(), speedSlider.getValue() + 20)));
@@ -142,33 +154,157 @@ public class App extends Application {
 
         statsLabel = new Label("Grille 60x60 - budget " + PathFinder.defaultBudgetMillis(grid)
                 + " ms. Clique pour ajouter/supprimer un obstacle, puis Lancer le robot.");
+        statsLabel.setWrapText(true);
+        statsLabel.setMaxWidth(Double.MAX_VALUE);
+        statsLabel.setStyle("-fx-text-fill: #0F172A; -fx-font-size: 15px; -fx-font-weight: bold;");
 
         // Bouton "Benchmark officiel" masque (fonctionnalite conservee dans le code).
         benchmarkButton.setVisible(false);
         benchmarkButton.setManaged(false);
 
-        HBox controls = new HBox(8, new Label("Taille :"), sizeChoice,
-                new Label("Algorithme :"), algoChoice,
-                launchButton, pauseButton, resetButton, randomButton, compareButton);
-        controls.setAlignment(Pos.CENTER);
-
-        HBox modes = new HBox(10, new Label("Clic ="), obstacleMode, startMode, goalMode,
-                new Separator(), showVisitedCheck, new Separator(),
-                new Label("Vitesse"), slowerButton, speedSlider, fasterButton);
-        modes.setAlignment(Pos.CENTER);
-
-        VBox top = new VBox(8, controls, modes);
         root = new BorderPane();
-        root.setTop(top);
-        root.setCenter(gridView);
-        root.setBottom(statsLabel);
-        BorderPane.setAlignment(gridView, Pos.CENTER);
-        BorderPane.setAlignment(statsLabel, Pos.CENTER);
+        root.setStyle("-fx-background-color: #E8EEF5;");
+        root.setLeft(createSidebar(sizeChoice, algoChoice, launchButton, pauseButton, resetButton,
+                randomButton, compareButton, obstacleMode, startMode, goalMode, showVisitedCheck,
+                slowerButton, speedSlider, fasterButton));
+        root.setCenter(createWorkspace());
 
-        Scene scene = new Scene(root, 1120, 760);
-        stage.setTitle("Robot - navigation dynamique 60x60 (BFS / A* / Bi-A* / Auto)");
+        Scene scene = new Scene(root);
+        stage.setTitle("Pathfinder | Navigation intelligente");
+        stage.setResizable(true);
+        Rectangle2D screenBounds = Screen.getPrimary().getVisualBounds();
+        stage.setMinWidth(Math.min(760, screenBounds.getWidth()));
+        stage.setMinHeight(Math.min(500, screenBounds.getHeight()));
+        double initialWidth = Math.min(1280, screenBounds.getWidth());
+        double initialHeight = Math.min(720, screenBounds.getHeight());
         stage.setScene(scene);
+        stage.setWidth(initialWidth);
+        stage.setHeight(initialHeight);
+        stage.setX(screenBounds.getMinX() + (screenBounds.getWidth() - initialWidth) / 2);
+        stage.setY(screenBounds.getMinY() + (screenBounds.getHeight() - initialHeight) / 2);
         stage.show();
+    }
+
+    private ScrollPane createSidebar(ComboBox<Integer> sizeChoice, ComboBox<String> algoChoice,
+            Button launchButton, Button pauseButton, Button resetButton, Button randomButton,
+            Button compareButton, RadioButton obstacleMode, RadioButton startMode,
+            RadioButton goalMode, CheckBox showVisitedCheck, Button slowerButton,
+            Slider speedSlider, Button fasterButton) {
+        Label brand = new Label("PATHFINDER");
+        brand.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 23px; -fx-font-weight: bold;");
+        Label description = new Label("Navigation intelligente");
+        description.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 13px;");
+
+        sizeChoice.setMaxWidth(Double.MAX_VALUE);
+        algoChoice.setMaxWidth(Double.MAX_VALUE);
+        styleSidebarControl(sizeChoice);
+        styleSidebarControl(algoChoice);
+        styleSidebarRadio(obstacleMode);
+        styleSidebarRadio(startMode);
+        styleSidebarRadio(goalMode);
+        showVisitedCheck.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 13px;");
+
+        VBox settings = sidebarSection("CONFIGURATION",
+                fieldLabel("Taille de la grille"), sizeChoice,
+                fieldLabel("Algorithme"), algoChoice);
+
+        launchButton.setMaxWidth(Double.MAX_VALUE);
+        pauseButton.setMaxWidth(Double.MAX_VALUE);
+        resetButton.setMaxWidth(Double.MAX_VALUE);
+        randomButton.setMaxWidth(Double.MAX_VALUE);
+        compareButton.setMaxWidth(Double.MAX_VALUE);
+        VBox actions = sidebarSection("COMMANDES", launchButton, pauseButton, resetButton,
+                randomButton, compareButton);
+
+        VBox modes = sidebarSection("INTERACTION", fieldLabel("Mode de clic"),
+                obstacleMode, startMode, goalMode, showVisitedCheck);
+        HBox speedControls = new HBox(8, slowerButton, speedSlider, fasterButton);
+        speedControls.setAlignment(Pos.CENTER);
+        HBox.setHgrow(speedSlider, Priority.ALWAYS);
+        VBox speed = sidebarSection("VITESSE DU ROBOT", speedControls);
+
+        VBox sidebar = new VBox(24, new VBox(4, brand, description), settings, actions, modes, speed);
+        sidebar.setPadding(new Insets(28, 20, 24, 20));
+        sidebar.setPrefWidth(300);
+        sidebar.setMinWidth(280);
+        sidebar.setStyle("-fx-background-color: #142338;");
+        ScrollPane scrollPane = new ScrollPane(sidebar);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setPrefWidth(320);
+        scrollPane.setMinWidth(300);
+        scrollPane.setMaxWidth(330);
+        scrollPane.setStyle("-fx-background: #142338; -fx-background-color: #142338;");
+        return scrollPane;
+    }
+
+    private VBox createWorkspace() {
+        Label title = new Label("Carte de navigation");
+        title.setStyle("-fx-text-fill: #0F172A; -fx-font-size: 25px; -fx-font-weight: bold;");
+        Label subtitle = new Label("Configurez le parcours, puis suivez le robot en temps reel.");
+        subtitle.setStyle("-fx-text-fill: #64748B; -fx-font-size: 14px;");
+        VBox heading = new VBox(4, title, subtitle);
+
+        gridArea = createGridArea();
+        gridArea.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16px;"
+                + "-fx-border-color: #D7E1EC; -fx-border-radius: 16px;");
+        VBox.setVgrow(gridArea, Priority.ALWAYS);
+
+        Label resultHeading = new Label("RESULTAT DE NAVIGATION");
+        resultHeading.setStyle("-fx-text-fill: #0F766E; -fx-font-size: 11px;"
+                + "-fx-font-weight: bold; -fx-letter-spacing: 1px;");
+        VBox resultCard = new VBox(7, resultHeading, statsLabel);
+        resultCard.setPadding(new Insets(14, 18, 14, 18));
+        resultCard.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 12px;"
+                + "-fx-border-color: #14B8A6; -fx-border-width: 0 0 0 5;"
+                + "-fx-border-radius: 12px;");
+
+        VBox workspace = new VBox(14, heading, gridArea, resultCard);
+        workspace.setPadding(new Insets(24, 28, 24, 28));
+        return workspace;
+    }
+
+    private StackPane createGridArea() {
+        StackPane area = new StackPane(gridView);
+        area.setMinSize(0, 0);
+        area.setPrefSize(0, 0);
+        area.widthProperty().addListener((obs, oldWidth, newWidth) ->
+                gridView.resizeTo(newWidth.doubleValue(), area.getHeight()));
+        area.heightProperty().addListener((obs, oldHeight, newHeight) ->
+                gridView.resizeTo(area.getWidth(), newHeight.doubleValue()));
+        return area;
+    }
+
+    private VBox sidebarSection(String heading, javafx.scene.Node... controls) {
+        Label title = new Label(heading);
+        title.setStyle("-fx-text-fill: #38BDF8; -fx-font-size: 11px; -fx-font-weight: bold;"
+                + "-fx-letter-spacing: 1px;");
+        VBox section = new VBox(9);
+        section.getChildren().add(title);
+        section.getChildren().addAll(controls);
+        return section;
+    }
+
+    private Label fieldLabel(String text) {
+        Label label = new Label(text);
+        label.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 12px;");
+        return label;
+    }
+
+    private void styleSidebarControl(javafx.scene.control.Control control) {
+        control.setStyle("-fx-background-color: #24364D; -fx-text-fill: #F8FAFC;"
+                + "-fx-background-radius: 7px; -fx-border-color: #3B5068;"
+                + "-fx-border-radius: 7px;");
+    }
+
+    private void styleSidebarRadio(RadioButton radio) {
+        radio.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 13px;");
+    }
+
+    private String buttonStyle(String background, String foreground) {
+        return "-fx-background-color: " + background + "; -fx-text-fill: " + foreground + ";"
+                + "-fx-background-radius: 8px; -fx-font-weight: bold; -fx-padding: 10 12;"
+                + "-fx-cursor: hand;";
     }
 
     /** Re-attache le gestionnaire de clic apres remplacement de la GridView. */
@@ -193,10 +329,14 @@ public class App extends Application {
         grid = GridFactory.demo(size);
         gridView = new GridView(grid);
         installClickHandler();
-        root.setCenter(gridView);
-        BorderPane.setAlignment(gridView, Pos.CENTER);
+        replaceGridView();
         statsLabel.setText("Grille " + size + "x" + size + " - budget "
                 + PathFinder.defaultBudgetMillis(grid) + " ms. Lancer le robot.");
+    }
+
+    private void replaceGridView() {
+        gridArea.getChildren().setAll(gridView);
+        gridView.resizeTo(gridArea.getWidth(), gridArea.getHeight());
     }
 
     private void applyClick(Position clicked, boolean isStartMode, boolean isGoalMode) {
@@ -489,8 +629,7 @@ public class App extends Application {
         grid = GridFactory.demo(sizeChoice.getValue());
         gridView = new GridView(grid);
         installClickHandler();
-        root.setCenter(gridView);
-        BorderPane.setAlignment(gridView, Pos.CENTER);
+        replaceGridView();
         statsLabel.setText("Grille reinitialisee (" + grid.rows() + "x" + grid.cols()
                 + ") - budget " + currentBudget() + " ms.");
     }
