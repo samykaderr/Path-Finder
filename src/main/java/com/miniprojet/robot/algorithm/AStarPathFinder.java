@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * A* — Niveau 3 : plus court chemin sous contrainte de temps.
+ * A* - Niveau 3 : plus court chemin sous contrainte de temps.
  *
- * <p>f(p) = g(p) + h(p), avec h = distance de Manhattan (admissible et cohérente
- * sur une grille 4-directions à coût uniforme → optimalité garantie). Implémenté
+ * <p>f(p) = g(p) + h(p), avec h = distance de Manhattan (admissible et coherente
+ * sur une grille 4-directions a cout uniforme -> optimalite garantie). Implemente
  * sur {@code int[] gScore}, {@code int[] parent}, {@link BitSet closed} et une
- * file de priorité de nœuds primitifs : zéro {@code HashMap} et zéro
- * {@code Position} alloués pendant la recherche.</p>
+ * file de priorite de noeuds primitifs : zero {@code HashMap} et zero
+ * {@code Position} alloues pendant la recherche.</p>
  */
 public class AStarPathFinder implements PathFinder {
 
@@ -55,7 +55,7 @@ public class AStarPathFinder implements PathFinder {
             }
             int current = open.poll().index;
             if (closed.get(current)) {
-                continue; // entrée obsolète
+                continue; // entree obsolete
             }
             closed.set(current);
             if (current == goalIndex) {

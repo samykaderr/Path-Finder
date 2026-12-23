@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Utilitaires partagés par les recherches indexées sur tableaux primitifs. */
+/** Utilitaires partages par les recherches indexees sur tableaux primitifs. */
 final class IndexSearchSupport {
 
     private IndexSearchSupport() {}
 
-    /** Reconstitue le chemin depuis le début jusqu'à {@code goalIndex}. */
+    /** Reconstitue le chemin depuis le debut jusqu'a {@code goalIndex}. */
     static List<Position> reconstruct(Grid grid, int[] parent, int goalIndex) {
         List<Position> path = new ArrayList<>();
         int current = goalIndex;
@@ -24,12 +24,12 @@ final class IndexSearchSupport {
         return path;
     }
 
-    /** Heuristique de Manhattan calculée directement sur les index, sans objet. */
+    /** Heuristique de Manhattan calculee directement sur les index, sans objet. */
     static int manhattan(Grid grid, int a, int b) {
         return Math.abs(grid.rowOf(a) - grid.rowOf(b)) + Math.abs(grid.colOf(a) - grid.colOf(b));
     }
 
-    /** Temps écoulé en nanosecondes depuis {@code startNanos}. */
+    /** Temps ecoule en nanosecondes depuis {@code startNanos}. */
     static long elapsedNanos(long startNanos) {
         return System.nanoTime() - startNanos;
     }

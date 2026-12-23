@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Résultat d'une recherche de chemin.
- * {@code path} est vide si aucun chemin n'existe ou si le budget temps a été dépassé.
+ * Resultat d'une recherche de chemin.
+ * {@code path} est vide si aucun chemin n'existe ou si le budget temps a ete depasse.
  *
- * <p><b>Optimisation mémoire :</b> les cases visitées sont conservées sous forme
- * d'un {@link BitSet} d'index (≈ size/8 octets) au lieu d'un
- * {@code Set<Position>} qui allouerait un objet par case visitée. La conversion
- * en positions n'est faite qu'à la demande via {@link #visitedCells(Grid)}.</p>
+ * <p><b>Optimisation memoire :</b> les cases visitees sont conservees sous forme
+ * d'un {@link BitSet} d'index (~ size/8 octets) au lieu d'un
+ * {@code Set<Position>} qui allouerait un objet par case visitee. La conversion
+ * en positions n'est faite qu'a la demande via {@link #visitedCells(Grid)}.</p>
  */
 public record PathResult(
         String algorithmName,
@@ -57,6 +57,6 @@ public record PathResult(
 
     public boolean found() { return !path.isEmpty(); }
 
-    /** Nombre de déplacements = cases du chemin - 1. */
+    /** Nombre de deplacements = cases du chemin - 1. */
     public int pathLength() { return path.isEmpty() ? 0 : path.size() - 1; }
 }

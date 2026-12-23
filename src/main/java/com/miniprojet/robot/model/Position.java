@@ -1,6 +1,6 @@
 package com.miniprojet.robot.model;
 
-/** Une case de la grille. row = ligne (0 en haut), col = colonne (0 à gauche). */
+/** Une case de la grille. row = ligne (0 en haut), col = colonne (0 a gauche). */
 public record Position(int row, int col) {
 
     public int manhattanTo(Position other) {

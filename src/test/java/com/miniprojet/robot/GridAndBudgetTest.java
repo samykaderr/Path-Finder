@@ -84,7 +84,7 @@ class GridAndBudgetTest {
                 PathResult result = finder.find(grid);
                 assertTrue(result.found(), finder.getClass().getSimpleName() + " sur " + grid.rows());
                 assertEquals(expected, result.pathLength(),
-                        finder.getClass().getSimpleName() + " doit être optimal sur " + grid.rows() + "×" + grid.cols());
+                        finder.getClass().getSimpleName() + " doit etre optimal sur " + grid.rows() + "x" + grid.cols());
                 assertTrue(result.path().stream().allMatch(grid::isFree));
             }
         }
@@ -124,17 +124,17 @@ class GridAndBudgetTest {
     void adaptiveFinderSwitchesStrategyAccordingToContext() {
         AdaptivePathFinder adaptive = new AdaptivePathFinder();
         PathResult open = adaptive.find(GridFactory.open(100));
-        assertTrue(open.algorithmName().contains("BFS"), "Grille ouverte → BFS (coût par nœud minimal)");
+        assertTrue(open.algorithmName().contains("BFS"), "Grille ouverte -> BFS (cout par noeud minimal)");
 
         adaptive.resetHistory();
         PathResult dense = adaptive.find(GridFactory.dense(60, 0.20));
-        assertTrue(dense.algorithmName().contains("Bi-A*"), "Grille dense et longue distance → Bi-A*");
+        assertTrue(dense.algorithmName().contains("Bi-A*"), "Grille dense et longue distance -> Bi-A*");
         assertTrue(dense.found());
 
         adaptive.recordReplan();
         adaptive.recordReplan();
         adaptive.recordReplan();
         PathResult turbulent = adaptive.find(GridFactory.dense(60, 0.20));
-        assertTrue(turbulent.algorithmName().contains("A*"), "Régime turbulent dense → A* (front unique)");
+        assertTrue(turbulent.algorithmName().contains("A*"), "Regime turbulent dense -> A* (front unique)");
     }
 }

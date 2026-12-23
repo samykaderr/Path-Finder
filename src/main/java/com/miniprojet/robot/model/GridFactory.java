@@ -2,12 +2,12 @@ package com.miniprojet.robot.model;
 
 import java.util.Random;
 
-/** Générateurs de grilles déterministes pour la démo et le benchmark officiel. */
+/** Generateurs de grilles deterministes pour la demo et le benchmark officiel. */
 public final class GridFactory {
 
     private GridFactory() {}
 
-    /** Grille de démonstration carrée m×m (m ≥ 60) avec murs et ouvertures. */
+    /** Grille de demonstration carree m x m (m >= 60) avec murs et ouvertures. */
     public static Grid demo(int m) {
         Grid g = new Grid(m, m, new Position(1, 1), new Position(m - 2, m - 2));
         int mid = m / 2;
@@ -22,7 +22,7 @@ public final class GridFactory {
                 g.addObstacle(new Position(h, c));
             }
         }
-        // Quelques îlots pour rendre la replanification dynamique parlante.
+        // Quelques ilots pour rendre la replanification dynamique parlante.
         for (int i = 2; i < 6; i++) {
             g.addObstacle(new Position(m - i, mid + i));
             g.addObstacle(new Position(m - i, mid + i + 1));
@@ -34,7 +34,7 @@ public final class GridFactory {
         return new Grid(m, m, new Position(0, 0), new Position(m - 1, m - 1));
     }
 
-    /** Mur complet avec une seule ouverture : scénario de pire cas pour A*. */
+    /** Mur complet avec une seule ouverture : scenario de pire cas pour A*. */
     public static Grid wallWithGap(int m) {
         Grid g = new Grid(m, m, new Position(0, 0), new Position(m - 1, m - 1));
         int mid = m / 2;
@@ -46,7 +46,7 @@ public final class GridFactory {
         return g;
     }
 
-    /** Obstacles aléatoires reproductibles (densité ≈ 25 %). */
+    /** Obstacles aleatoires reproductibles (densite ~ 25 %). */
     public static Grid dense(int m, double density) {
         Grid g = new Grid(m, m, new Position(0, 0), new Position(m - 1, m - 1));
         Random random = new Random(20261222L);

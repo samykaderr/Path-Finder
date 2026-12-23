@@ -4,30 +4,28 @@ import com.miniprojet.robot.model.Grid;
 import com.miniprojet.robot.model.Position;
 
 /**
- * Stratégie de <b>sélection dynamique d'algorithme</b> (valorisée à l'évaluation).
+ * Strategie de <b>selection dynamique d'algorithme</b> (valorisee a l'evaluation).
  *
- * <p>À chaque lancement ou replanification, la décision est recalculée à partir
- * de l'état courant de la grille (densité d'obstacles, distance départ→goal,
- * taille m) et de l'historique (replanifications, dépassement de budget) :</p>
+ * <p>A chaque lancement ou replanification, la decision est recalculee a partir
+ * de l'etat courant de la grille (densite d'obstacles, distance depart->goal,
+ * taille m) et de l'historique (replanifications, depassement de budget) :</p>
  * <ul>
- *   <li><b>BFS</b> par défaut : sur nos structures compactes (`int[]` FIFO), son
- *       coût par nœud est le plus faible (aucune file de priorité). Mesuré plus
- *       rapide sur grille ouverte et labyrinthe à murs : 0,41 ms vs 0,98 ms pour
- *       Bi-A* sur 100×100 ouverte.</li>
- *   <li><b>Bi-A* (personnalisé)</b> dès que la densité d'obstacles est
- *       significative (≥ 18 %) et que la distance est longue : les deux fronts
- *       se rejoignent au centre et divisent le nombre de cases visitées par 5 à 6
- *       (476 vs 2 885 sur 60×60 à 20 %), ce qui compense le coût de la file de
- *       priorité (0,387 ms vs 0,484 ms mesurés).</li>
- *   <li><b>A*</b> en régime turbulent dense (≥ 3 replanifications) : un seul
- *       front à reconstruire à chaque blocage, tout en réduisant l'exploration
- *       par rapport à BFS.</li>
- *   <li><b>Bascule de sécurité</b> : en cas de dépassement de budget avec une
- *       heuristique, la recherche suivante bascule immédiatement vers BFS,
- *       dont le coût par nœud est minimal.</li>
+ *   <li><b>BFS</b> par defaut : sur nos structures compactes (`int[]` FIFO), son
+ *       cout par noeud est le plus faible (aucune file de priorite). Mesure plus
+ *       rapide sur grille ouverte et labyrinthe a murs.</li>
+ *   <li><b>Bi-A*</b> (personnalise) des que la densite d'obstacles est
+ *       significative (>= 18 %) et que la distance est longue : les deux fronts
+ *       se rejoignent au centre et divisent fortement le nombre de cases visitees,
+ *       ce qui compense le cout de la file de priorite.</li>
+ *   <li><b>A*</b> en regime turbulent dense (>= 3 replanifications) : un seul
+ *       front a reconstruire a chaque blocage, tout en reduisant l'exploration
+ *       par rapport a BFS.</li>
+ *   <li><b>Bascule de securite</b> : en cas de depassement de budget avec une
+ *       heuristique, la recherche suivante bascule immediatement vers BFS,
+ *       dont le cout par noeud est minimal.</li>
  * </ul>
  *
- * <p>Le nom du résultat prefixé « Auto: » rend la décision traçable en démo.</p>
+ * <p>Le nom du resultat prefixe par {@code Auto:} rend la decision tracable en demo.</p>
  */
 public final class AdaptivePathFinder implements PathFinder {
 
@@ -39,14 +37,14 @@ public final class AdaptivePathFinder implements PathFinder {
 
     private int replanCount;
     private boolean lastTimedOut;
-    private String lastChoice = "—";
+    private String lastChoice = "--";
 
     public synchronized void recordReplan() { replanCount++; }
     public synchronized String lastChoice() { return lastChoice; }
     public synchronized void resetHistory() {
         replanCount = 0;
         lastTimedOut = false;
-        lastChoice = "—";
+        lastChoice = "--";
     }
 
     @Override
@@ -56,7 +54,7 @@ public final class AdaptivePathFinder implements PathFinder {
 
         if (result.timedOut() && !"BFS".equals(chosen)) {
             PathResult fallback = bfs.find(grid, timeBudgetMillis);
-            lastChoice = "Auto:" + chosen + "→BFS";
+            lastChoice = "Auto:" + chosen + "->BFS";
             lastTimedOut = fallback.timedOut();
             return relabel(fallback, lastChoice);
         }
@@ -67,7 +65,7 @@ public final class AdaptivePathFinder implements PathFinder {
 
     private String choose(Grid grid) {
         if (lastTimedOut) {
-            return "BFS"; // repli immédiat vers le coût par nœud le plus bas
+            return "BFS"; // repli immediat vers le cout par noeud le plus bas
         }
         int m = Math.max(grid.rows(), grid.cols());
         double density = (double) grid.obstacleCount() / grid.size();
@@ -76,12 +74,12 @@ public final class AdaptivePathFinder implements PathFinder {
         int distance = start.manhattanTo(goal);
 
         if (replanCount >= 3 && density >= DENSITY_THRESHOLD) {
-            return "A*"; // régime turbulent dense : un seul front à reconstruire
+            return "A*"; // regime turbulent dense : un seul front a reconstruire
         }
         if (density >= DENSITY_THRESHOLD && distance >= m / 3) {
             return "Bi-A*";
         }
-        return "BFS"; // coût par nœud minimal sur grille peu obstruée
+        return "BFS"; // cout par noeud minimal sur grille peu obstruee
     }
 
     private PathResult run(String algorithm, Grid grid, long budgetMillis) {

@@ -10,23 +10,23 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * Algorithme personnalisé : <b>A* bidirectionnel sur index primitifs</b> (Bi-A*).
+ * Algorithme personnalise : <b>A* bidirectionnel sur index primitifs</b> (Bi-A*).
  *
- * <p>Deux recherches A* progresses simultanément depuis le départ et depuis la
- * destination, avec les heuristiques de Manhattan symétriques
+ * <p>Deux recherches A* progressent simultanement depuis le depart et depuis la
+ * destination, avec les heuristiques de Manhattan symetriques
  * {@code hF(u) = d(u, goal)} et {@code hB(u) = d(u, start)}, toutes deux
- * admissibles et cohérentes sur une grille 4-directions à coût uniforme.</p>
+ * admissibles et coherentes sur une grille 4-directions a cout uniforme.</p>
  *
- * <p><b>Optimalité :</b> avec les coûts réduits {@code fF(u)=gF(u)+h(u,goal)} et
- * {@code fB(u)=gB(u)+h(u,start)}, l'arrêt a lieu dès que
- * {@code min(fF) + min(fB) >= bestCost + h(start,goal)}, où {@code bestCost} est
- * le meilleur coût de rencontre trouvé. Aucune arête non encore explorée ne peut
- * alors produire un chemin plus court : le chemin retourné est optimal. En
- * pratique les deux fronts se rejoignent au milieu, ce qui réduit le nombre de
- * cases visitées par rapport à A* unidirectionnel sur les grandes grilles.</p>
+ * <p><b>Optimalite :</b> avec les couts reduits {@code fF(u)=gF(u)+h(u,goal)} et
+ * {@code fB(u)=gB(u)+h(u,start)}, l'arret a lieu des que
+ * {@code min(fF) + min(fB) >= bestCost + h(start,goal)}, ou {@code bestCost} est
+ * le meilleur cout de rencontre trouve. Aucune arete non encore exploree ne peut
+ * alors produire un chemin plus court : le chemin retourne est optimal. En
+ * pratique les deux fronts se rejoignent au milieu, ce qui reduit le nombre de
+ * cases visitees par rapport a A* unidirectionnel sur les grandes grilles.</p>
  *
- * <p><b>Mémoire :</b> 4 tableaux {@code int[]} + 2 {@link BitSet} (taille V),
- * contre des {@code HashMap} boxées pour l'A* classique ; aucune allocation de
+ * <p><b>Memoire :</b> 4 tableaux {@code int[]} + 2 {@link BitSet} (taille V),
+ * contre des {@code HashMap} boxees pour l'A* classique ; aucune allocation de
  * {@link Position} pendant la recherche.</p>
  */
 public class BidirectionalAStarPathFinder implements PathFinder {
@@ -69,7 +69,7 @@ public class BidirectionalAStarPathFinder implements PathFinder {
         openF.add(new Node(startIndex, IndexSearchSupport.manhattan(grid, startIndex, goalIndex)));
         openB.add(new Node(goalIndex, IndexSearchSupport.manhattan(grid, goalIndex, startIndex)));
 
-        int[] best = {Integer.MAX_VALUE, -1}; // [coût, index de rencontre]
+        int[] best = {Integer.MAX_VALUE, -1}; // [cout, index de rencontre]
         int manhattanST = IndexSearchSupport.manhattan(grid, startIndex, goalIndex);
         boolean timedOut = false;
 
@@ -78,8 +78,8 @@ public class BidirectionalAStarPathFinder implements PathFinder {
                 timedOut = true;
                 break;
             }
-            // Critère d'arrêt exact (coûts réduits) : min(fF) + min(fB) >= bestCost + h(start,goal).
-            // Sans le terme h(start,goal), l'arrêt serait prématuré dès qu'un détour existe.
+            // Critere d'arret exact (couts reduits) : min(fF) + min(fB) >= bestCost + h(start,goal).
+            // Sans le terme h(start,goal), l'arret serait premature des qu'un detour existe.
             int minF = peekValidF(openF, closedF, gF, grid, goalIndex);
             int minB = peekValidF(openB, closedB, gB, grid, startIndex);
             if (minF == Integer.MAX_VALUE || minB == Integer.MAX_VALUE
@@ -87,7 +87,7 @@ public class BidirectionalAStarPathFinder implements PathFinder {
                 break;
             }
 
-            // Étape avant (depuis start), avec détection de rencontre.
+            // Etape avant (depuis start), avec detection de rencontre.
             int currentF = popValid(openF, closedF, gF, grid, goalIndex);
             if (currentF != -1) {
                 closedF.set(currentF);
@@ -104,7 +104,7 @@ public class BidirectionalAStarPathFinder implements PathFinder {
                 if (col + 1 < cols) relaxF(currentF + 1, currentF, tentativeG, goalIndex, gF, parentF, closedF, closedB, gB, openF, grid, best);
             }
 
-            // Étape arrière (depuis goal), avec détection de rencontre.
+            // Etape arriere (depuis goal), avec detection de rencontre.
             int currentB = popValid(openB, closedB, gB, grid, startIndex);
             if (currentB != -1) {
                 closedB.set(currentB);
@@ -125,17 +125,16 @@ public class BidirectionalAStarPathFinder implements PathFinder {
         BitSet visited = new BitSet(size);
         visited.or(closedF);
         visited.or(closedB);
-        BitSet visitedCells = visited;
 
         if (timedOut) {
-            return PathResult.timedOut("Bi-A*", visitedCells, startNanos);
+            return PathResult.timedOut("Bi-A*", visited, startNanos);
         }
         int meet = best[1];
         if (meet == -1) {
-            return PathResult.notFound("Bi-A*", visitedCells, startNanos);
+            return PathResult.notFound("Bi-A*", visited, startNanos);
         }
         return PathResult.found("Bi-A*", reconstructBidirectional(grid, parentF, parentB, meet, goalIndex),
-                visitedCells, startNanos);
+                visited, startNanos);
     }
 
     private static void relaxF(int neighbor, int current, int tentativeG, int goalIndex,

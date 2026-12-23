@@ -9,10 +9,10 @@ import java.util.List;
 
 /**
  * Benchmark officiel du projet : temps moyen de calcul par algorithme et par
- * scénario, comparé à la limite imposée par l'énoncé ({@code m} ms pour m×m).
+ * scenario, compare a la limite imposee par l'enonce ({@code m} ms pour m x m).
  *
- * <p>Exécution : {@code java -cp target/classes com.miniprojet.robot.algorithm.Benchmark}
- * ou via le bouton « Benchmark » de l'interface.</p>
+ * <p>Execution : {@code java -cp target/classes com.miniprojet.robot.algorithm.Benchmark}
+ * ou via le bouton "Benchmark" de l'interface.</p>
  */
 public final class Benchmark {
 
@@ -26,24 +26,18 @@ public final class Benchmark {
 
     public static List<Row> run() {
         List<Scenario> scenarios = List.of(
-                new Scenario("60×60 ouverte", GridFactory.open(60)),
-                new Scenario("60×60 démo (murs)", GridFactory.demo(60)),
-                new Scenario("60×60 mur+ouverture", GridFactory.wallWithGap(60)),
-                new Scenario("60×60 dense 25%", GridFactory.dense(60, 0.25)),
-                new Scenario("80×80 démo", GridFactory.demo(80)),
-                new Scenario("100×100 ouverte", GridFactory.open(100))
-        );
-        List<PathFinder> finders = List.of(
-                new BfsPathFinder(),
-                new AStarPathFinder(),
-                new BidirectionalAStarPathFinder(),
-                new AdaptivePathFinder()
+                new Scenario("60x60 ouverte", GridFactory.open(60)),
+                new Scenario("60x60 demo (murs)", GridFactory.demo(60)),
+                new Scenario("60x60 mur+ouverture", GridFactory.wallWithGap(60)),
+                new Scenario("60x60 dense 25%", GridFactory.dense(60, 0.25)),
+                new Scenario("80x80 demo", GridFactory.demo(80)),
+                new Scenario("100x100 ouverte", GridFactory.open(100))
         );
 
         List<Row> rows = new ArrayList<>();
         for (Scenario scenario : scenarios) {
             long budget = PathFinder.defaultBudgetMillis(scenario.grid);
-            for (PathFinder finder : finders) {
+            for (PathFinder finder : freshFinders()) {
                 for (int i = 0; i < WARMUP_RUNS; i++) {
                     finder.find(scenario.grid, budget);
                 }
@@ -63,26 +57,36 @@ public final class Benchmark {
         return rows;
     }
 
-    /** Comparaison chiffrée mémoire : BitSet personnalisé vs HashSet&lt;Position&gt;. */
+    /** Nouvelle liste de strategies (l'adaptatif est sans historique pour chaque scenario). */
+    private static List<PathFinder> freshFinders() {
+        return List.of(
+                new BfsPathFinder(),
+                new AStarPathFinder(),
+                new BidirectionalAStarPathFinder(),
+                new AdaptivePathFinder()
+        );
+    }
+
+    /** Comparaison chiffree memoire : BitSet personnalise vs HashSet&lt;Position&gt;. */
     public static String memoryReport() {
         Grid g = GridFactory.dense(60, 0.25);
         int obstacles = g.obstacleCount();
         long bitsetBytes = g.storage().obstacleBitsBytes();
         long hashSetBytes = CompactGridIndex.estimatedHashSetBytes(obstacles);
-        return ("60×60, %d obstacles : BitSet=%d octets vs HashSet≈%d octets (÷%.1f), "
-                + "4×int[%d]≈%d octets").formatted(obstacles, bitsetBytes, hashSetBytes,
+        return ("60x60, %d obstacles : BitSet=%d octets vs HashSet~%d octets (x%.1f), "
+                + "4*int[%d]~%d octets").formatted(obstacles, bitsetBytes, hashSetBytes,
                         (double) hashSetBytes / bitsetBytes, g.size(), 16L * g.size());
     }
 
     public static String toMarkdown(List<Row> rows) {
         StringBuilder sb = new StringBuilder();
-        sb.append("| Scénario | m | Algorithme | Trouvé | Longueur | Visités | Temps moyen (ms) | Budget (ms) | OK |\n");
+        sb.append("| Scenario | m | Algorithme | Trouve | Longueur | Visites | Temps moyen (ms) | Budget (ms) | OK |\n");
         sb.append("|---|---:|---|---:|---:|---:|---:|---:|---|\n");
         for (Row r : rows) {
             sb.append("| %s | %d | %s | %s | %d | %d | %.3f | %d | %s |\n"
                     .formatted(r.scenario, r.m, r.algorithm, r.found() ? "oui" : "non",
                             r.pathLength(), r.visited(), r.meanMillis(), r.budgetMillis(),
-                            r.withinBudget() ? "✅" : "❌"));
+                            r.withinBudget() ? "OK" : "KO"));
         }
         return sb.toString();
     }
@@ -92,7 +96,7 @@ public final class Benchmark {
         System.out.println(toMarkdown(rows));
         System.out.println(memoryReport());
         long violations = rows.stream().filter(r -> !r.withinBudget()).count();
-        System.out.println("Contraintes respectées : " + (rows.size() - violations) + "/" + rows.size());
+        System.out.println("Contraintes respectees : " + (rows.size() - violations) + "/" + rows.size());
         if (violations > 0) {
             System.exit(1);
         }

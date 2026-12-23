@@ -6,13 +6,13 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
- * Grille du robot : obstacles fixes ou dynamiques, point de départ et destination.
- * Les déplacements sont autorisés en 4 directions (haut, bas, gauche, droite),
- * à coût uniforme — c'est ce qui rend BFS optimal et Manhattan admissible pour A*.
+ * Grille du robot : obstacles fixes ou dynamiques, point de depart et destination.
+ * Les deplacements sont autorises en 4 directions (haut, bas, gauche, droite),
+ * a cout uniforme - c'est ce qui rend BFS optimal et Manhattan admissible pour A*.
  *
- * <p>Les obstacles sont stockés dans la structure compacte {@link CompactGridIndex}
+ * <p>Les obstacles sont stockes dans la structure compacte {@link CompactGridIndex}
  * (1 bit par case) ; les algorithmes manipulent des index {@code int} et des
- * tableaux primitifs, sans créer d'objet {@link Position} pendant la recherche.</p>
+ * tableaux primitifs, sans creer d'objet {@link Position} pendant la recherche.</p>
  */
 public class Grid {
 
@@ -89,7 +89,7 @@ public class Grid {
     public int obstacleCount() { return storage.obstacleCount(); }
     public IntStream obstacleIndices() { return storage.obstacleIndices(); }
 
-    /** Vue immuable pour les API grand public ; préférer {@link #obstacleIndices()} en boucle. */
+    /** Vue immuable pour les API grand public ; preferer {@link #obstacleIndices()} en boucle. */
     public Set<Position> getObstacles() {
         Set<Position> result = new HashSet<>(Math.max(16, obstacleCount() * 2));
         obstacleIndices().forEach(i -> result.add(positionOf(i)));
@@ -99,10 +99,10 @@ public class Grid {
     public Position getStart() { return start; }
     public Position getGoal() { return goal; }
 
-    /** Déplace le départ et libère la case si elle était obstacle. */
+    /** Deplace le depart et libere la case si elle etait obstacle. */
     public void setStart(Position start) {
         if (!inBounds(start)) {
-            throw new IllegalArgumentException("Départ hors de la grille");
+            throw new IllegalArgumentException("Depart hors de la grille");
         }
         this.start = start;
         if (storage.hasObstacle(storage.index(start))) {
@@ -110,7 +110,7 @@ public class Grid {
         }
     }
 
-    /** Déplace la destination et libère la case si elle était obstacle. */
+    /** Deplace la destination et libere la case si elle etait obstacle. */
     public void setGoal(Position goal) {
         if (!inBounds(goal)) {
             throw new IllegalArgumentException("Destination hors de la grille");

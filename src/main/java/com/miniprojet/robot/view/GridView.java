@@ -11,12 +11,12 @@ import java.util.BitSet;
 import java.util.List;
 
 /**
- * Affichage de la grille : obstacles, départ, destination, robot, cases visitées
- * et chemin dessiné sous forme de ligne continue.
+ * Affichage de la grille : obstacles, depart, destination, robot, cases visitees
+ * et chemin dessine sous forme de ligne continue.
  *
- * <p>La taille de cellule est calculée pour que toute grille (60×60, 80×80,
- * 100×100…) tienne dans la zone d'affichage, et les obstacles sont parcourus
- * via {@link Grid#obstacleIndices()} sans construire de {@code Set} à chaque frame.</p>
+ * <p>La taille de cellule est calculee pour que toute grille (60x60, 80x80,
+ * 100x100, ...) tienne dans la zone d'affichage, et les obstacles sont parcourus
+ * via {@link Grid#obstacleIndices()} sans construire de {@code Set} a chaque frame.</p>
  */
 public class GridView extends Canvas {
 
@@ -46,7 +46,7 @@ public class GridView extends Canvas {
         draw();
     }
 
-    /** Cases visitées sous forme de bits d'index (aucune conversion en objets). */
+    /** Cases visitees sous forme de bits d'index (aucune conversion en objets). */
     public void setVisitedBits(BitSet visitedBits) {
         this.visitedBits = visitedBits == null ? new BitSet() : visitedBits;
         draw();
@@ -59,7 +59,7 @@ public class GridView extends Canvas {
 
     public Position getRobotPosition() { return robotPosition; }
 
-    /** Convertit un clic (coordonnées canvas) en case de la grille. */
+    /** Convertit un clic (coordonnees canvas) en case de la grille. */
     public Position cellAt(double x, double y) {
         int col = (int) (x / cellSize);
         int row = (int) (y / cellSize);
@@ -83,7 +83,7 @@ public class GridView extends Canvas {
             gc.strokeLine(c * cs, 0, c * cs, getHeight());
         }
 
-        // Cases explorées (option visuelle pour la démo N3) : parcours direct des bits
+        // Cases explorees (option visuelle pour la demo N3) : parcours direct des bits
         gc.setFill(Color.rgb(255, 225, 90, 0.65));
         visitedBits.stream().forEach(i -> {
             if (!grid.hasObstacle(i)) {

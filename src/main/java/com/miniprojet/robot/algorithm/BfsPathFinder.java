@@ -7,11 +7,11 @@ import java.util.BitSet;
 import java.util.List;
 
 /**
- * Recherche en largeur (BFS) — Niveau 1, implémentée sur index primitifs.
+ * Recherche en largeur (BFS) - Niveau 1, implementee sur index primitifs.
  *
  * <p>File FIFO circulaire ({@code int[]}) + {@code int[] parent} + {@link BitSet}
- * des visités : aucune allocation de {@link Position} ni de {@code HashMap}
- * pendant la recherche. Complexité O(V + E), optimal à coût uniforme.</p>
+ * des visites : aucune allocation de {@link Position} ni de {@code HashMap}
+ * pendant la recherche. Complexite O(V + E), optimal a cout uniforme.</p>
  */
 public class BfsPathFinder implements PathFinder {
 

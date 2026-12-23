@@ -28,7 +28,7 @@ class AStarPathFinderTest {
         PathResult astar = new AStarPathFinder().find(grid);
         assertTrue(astar.found());
         assertEquals(bfs.pathLength(), astar.pathLength(),
-                "Sur grille non pondérée, A* (Manhattan admissible) doit égaler BFS en longueur");
+                "Sur grille non ponderee, A* (Manhattan admissible) doit egaler BFS en longueur");
         assertTrue(astar.path().stream().allMatch(grid::isFree));
     }
 
@@ -38,7 +38,7 @@ class AStarPathFinderTest {
         PathResult bfs = new BfsPathFinder().find(grid);
         PathResult astar = new AStarPathFinder().find(grid);
         assertTrue(astar.visitedCount() <= bfs.visitedCount(),
-                "A* guidé ne doit pas visiter plus de cases que BFS ici");
+                "A* guide ne doit pas visiter plus de cases que BFS ici");
     }
 
     @Test
