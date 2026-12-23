@@ -56,7 +56,7 @@ Le cahier des charges fourni (`exiigence1.txt`, également résumé dans `README
 | Résultat | `Set<Position>` de toutes les visitées | **`BitSet visitedBits`** (conversion paresseuse à la demande) |
 | Algorithmes | BFS, A* | BFS, A*, **Bi-A\* personnalisé**, **AdaptivePathFinder** (sélection dynamique) |
 | Replanification | arrêt définitif si aucun chemin | **attente active + reprise automatique** |
-| Mesures | stats dans un label | **« Comparer les algorithmes »** + **« Benchmark officiel »** (24 cas, 20 mesures) |
+| Mesures | stats dans un label | **« Comparer les algorithmes »** (fenêtre externe : longueur, visités, temps, **complexité spatiale**) + **« Benchmark officiel »** (24 cas, 20 mesures) |
 | Tests | 6 | **15** (dont optimalité 4 algo × 5 grilles, benchmark, timeout, adaptatif) |
 | Rapport | `docs/RAPPORT_PLAN.md` vide | **`docs/RAPPORT.md`** (3 pages, chiffres réels) |
 | Encodage | UTF-16LE + BOM | **UTF-8 sans BOM** partout |
@@ -89,7 +89,7 @@ Le cahier des charges fourni (`exiigence1.txt`, également résumé dans `README
 | `algorithm/BfsPathFinder.java` | Réécrit sur `int[] parent`, `int[] queue` (FIFO), `BitSet visited`, contrôle du budget toutes les 64 itérations, cas `start == goal`. |
 | `algorithm/AStarPathFinder.java` | Réécrit sur `int[] gScore`, `int[] parent`, `BitSet closed`, file de priorité de `record Node(int index, int f)` ; ignore les nœuds fermés et les entrées obsolètes ; contrôle du budget, cas `start == goal`. |
 | `view/GridView.java` | Taille de cellule adaptative pour 60/80/100 ; `setVisitedBits(BitSet)` + dessin des cases visitées et des obstacles **par parcours direct des bits**, sans créer de `Set<Position>` à chaque frame ; chemin en ligne continue, marqueurs S/G/R. |
-| `App.java` | Grille 60×60 par défaut + sélecteur de taille ; budget `m ms` ; gestion `timedOut()` ; `replan(boolean)` + `waitingForPath` (reprise auto) ; modes clic sécurisés ; « Comparer les algorithmes », « Benchmark officiel » en tâche de fond, « Afficher cases visitées », curseur de vitesse, Pause/Reprise, moyenne mobile des temps ; `stopAnimation()` centralisé ; nettoyage sur Reset / grille aléatoire / changement de taille. |
+| `App.java` | Grille 60×60 par défaut + sélecteur de taille ; budget `m ms` ; gestion `timedOut()` ; `replan(boolean)` + `waitingForPath` (reprise auto) ; modes clic sécurisés ; **« Comparer les algorithmes » dans une fenêtre `Stage` dédiée** (`compareAlgorithms()`, `spaceComplexity()`, `showComparisonWindow()`), « Benchmark officiel » en tâche de fond, « Afficher cases visitées », curseur de vitesse, Pause/Reprise, moyenne mobile des temps ; `stopAnimation()` centralisé ; nettoyage sur Reset / grille aléatoire / changement de taille. |
 | `README.md`, `architecture.mmd`, `ROADMAP.md`, `docs/RAPPORT_PLAN.md` | Documentation alignée sur `exiigence1.txt` : tableau de conformité, arborescence, diagramme d'architecture à jour, lien vers `docs/RAPPORT.md`. |
 
 ---
@@ -146,7 +146,7 @@ java -cp target/classes com.miniprojet.robot.algorithm.Benchmark
 Dans l'interface, pour vérifier rapidement :
 1. Cliquer **« Lancer le robot »** (mode Auto) → chemin + stats en < 1 ms.
 2. Pendant l'animation, cliquer pour poser un obstacle sur le tracé → **replanification immédiate** ; fermer puis rouvrir le passage → **reprise automatique**.
-3. Cliquer **« Comparer les algorithmes »** puis **« Benchmark officiel »** → tableau complet à mettre dans le rapport.
+3. Cliquer **« Comparer les algorithmes »** → une **fenêtre séparée** affiche longueur, cases visitées, temps et complexité spatiale de chaque stratégie ; **« Benchmark officiel »** → tableau complet à mettre dans le rapport.
 
 ### 7.3 Ouverture dans OpenCode
 1. Ouvrir le dossier `Path-Finder` dans OpenCode.

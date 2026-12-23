@@ -30,7 +30,7 @@ java -cp target/classes com.miniprojet.robot.algorithm.Benchmark   # benchmark c
 
 - Choix de la taille (60/80/100) et de la stratégie (**Auto dynamique**, BFS, A*, Bi-A*).
 - Clic pour ajouter/retirer un obstacle, déplacer le départ ou la destination ; **replanification en temps réel** et **reprise automatique** si un passage se rouvre.
-- « Comparer les algorithmes » (longueur, visites, temps), « Benchmark officiel » (tableau complet 6 scénarios × 4 stratégies), « Afficher cases visitées », curseur de vitesse, Pause/Reprise, grille aléatoire, Reset.
+- « Comparer les algorithmes » : ouvre une **fenêtre dédiée** avec longueur, cases visitées, temps d'exécution et **complexité spatiale + estimation mémoire** de chaque stratégie (le label du bas reste inchangé) ; « Benchmark officiel » (tableau complet 6 scénarios × 4 stratégies), « Afficher cases visitées », curseur de vitesse, Pause/Reprise, grille aléatoire, Reset.
 
 ## Arborescence
 

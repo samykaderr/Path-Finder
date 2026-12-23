@@ -17,9 +17,11 @@ import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.text.Font;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -53,6 +55,8 @@ public class App extends Application {
     private ComboBox<Integer> sizeChoice;
     private CheckBox showVisitedCheck;
     private BorderPane root;
+    private Stage comparisonWindow;
+    private TextArea comparisonArea;
     private double stepMillis = DEFAULT_STEP_MILLIS;
     private boolean waitingForPath;
 
@@ -297,7 +301,11 @@ public class App extends Application {
         }
     }
 
-    /** Comparaison instantanée des 4 stratégies sur la grille courante. */
+    /**
+     * Comparaison instantanée des 4 stratégies sur la grille courante.
+     * Les résultats sont affichés dans une fenêtre dédiée (et non plus dans statsLabel),
+     * avec en plus la complexité spatiale et une estimation mémoire pour la grille courante.
+     */
     private void compareAlgorithms() {
         stopAnimation();
         grid.setStart(gridView.getRobotPosition());
@@ -305,21 +313,73 @@ public class App extends Application {
         List<PathFinder> finders = List.of(new BfsPathFinder(), new AStarPathFinder(),
                 new BidirectionalAStarPathFinder(), new AdaptivePathFinder());
         StringBuilder sb = new StringBuilder();
+        sb.append("Grille %d×%d (V=%d cases), budget=%d ms — 1 mesure par stratégie\n\n"
+                .formatted(grid.rows(), grid.cols(), grid.size(), budget));
+        sb.append("Légende : len = nb de déplacements ; visités = cases explorées ; ")
+          .append("espace = complexité spatiale (O(V)) + estimation mémoire des structures\n\n");
         PathResult best = null;
         for (PathFinder finder : finders) {
             PathResult r = finder.find(grid, budget);
             String status = r.found() ? "len=" + r.pathLength() : (r.timedOut() ? "timeout" : "aucun");
-            sb.append("%s: %s, visités=%d, %.2f ms".formatted(finder.getClass().getSimpleName(),
-                    status, r.visitedCount(), r.timeMillisExact())).append("  |  ");
+            sb.append("%s: %s, visités=%d, %.2f ms, espace=%s\n"
+                    .formatted(finder.getClass().getSimpleName(), status,
+                            r.visitedCount(), r.timeMillisExact(), spaceComplexity(finder, r)));
             if (best == null || (r.found() && (!best.found() || r.visitedCount() < best.visitedCount()))) {
                 best = r;
             }
         }
-        statsLabel.setText(sb.toString());
+        showComparisonWindow(sb.toString());
         if (best != null) {
             gridView.setPath(best.path());
             updateVisitedDisplay(best);
         }
+    }
+
+    /**
+     * Complexité spatiale asymptotique + estimation concrète des tableaux/BitSet
+     * alloués pour la grille courante (V = grid.size() cases).
+     * Pour « Auto », la complexité est celle de l'algorithme effectivement retenu.
+     */
+    private String spaceComplexity(PathFinder finder, PathResult r) {
+        int v = grid.size();
+        int bitSetBytes = (int) grid.storage().obstacleBitsBytes(); // ceil(V/8) + 24
+        String bfs = "O(V) ≈ %.1f Ko (2×int[V] + BitSet)".formatted((8.0 * v + bitSetBytes) / 1024.0);
+        String astar = "O(V) ≈ %.1f Ko + tas".formatted((8.0 * v + bitSetBytes) / 1024.0);
+        String biAstar = "O(V) ≈ %.1f Ko + 2×tas".formatted((16.0 * v + 2.0 * bitSetBytes) / 1024.0);
+        if (finder instanceof BfsPathFinder) return bfs;
+        if (finder instanceof AStarPathFinder) return astar;
+        if (finder instanceof BidirectionalAStarPathFinder) return biAstar;
+        String chosen = r.algorithmName().replace("Auto:", "");
+        return "O(V) (délégé à %s : %s)".formatted(chosen,
+                switch (chosen) {
+                    case "Bi-A*" -> biAstar;
+                    case "A*" -> astar;
+                    default -> bfs;
+                });
+    }
+
+    /** Fenêtre externe réutilisable affichant le comparatif sans toucher au label du bas. */
+    private void showComparisonWindow(String content) {
+        if (comparisonWindow == null) {
+            comparisonArea = new TextArea(content);
+            comparisonArea.setEditable(false);
+            comparisonArea.setWrapText(false);
+            comparisonArea.setFont(Font.font("Consolas", 12));
+            comparisonArea.setPrefRowCount(10);
+            comparisonArea.setPrefColumnCount(100);
+
+            VBox box = new VBox(10,
+                    new Label("Comparaison des algorithmes sur la grille courante"), comparisonArea);
+            box.setPadding(new Insets(12));
+
+            comparisonWindow = new Stage();
+            comparisonWindow.setTitle("Comparaison des algorithmes — BFS / A* / Bi-A* / Auto");
+            comparisonWindow.setScene(new Scene(box, 900, 300));
+        } else {
+            comparisonArea.setText(content);
+        }
+        comparisonWindow.show();
+        comparisonWindow.toFront();
     }
 
     /** Lance le benchmark officiel en tâche de fond et affiche le tableau complet. */
