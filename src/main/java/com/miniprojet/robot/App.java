@@ -197,8 +197,8 @@ public class App extends Application {
 
         sizeChoice.setMaxWidth(Double.MAX_VALUE);
         algoChoice.setMaxWidth(Double.MAX_VALUE);
-        styleSidebarControl(sizeChoice);
-        styleSidebarControl(algoChoice);
+        styleCombo(sizeChoice);
+        styleCombo(algoChoice);
         styleSidebarRadio(obstacleMode);
         styleSidebarRadio(startMode);
         styleSidebarRadio(goalMode);
@@ -295,6 +295,30 @@ public class App extends Application {
         control.setStyle("-fx-background-color: #24364D; -fx-text-fill: #F8FAFC;"
                 + "-fx-background-radius: 7px; -fx-border-color: #3B5068;"
                 + "-fx-border-radius: 7px;");
+    }
+
+    private <T> void styleCombo(ComboBox<T> combo) {
+        combo.setStyle("-fx-background-color: #24364D; -fx-text-fill: #F8FAFC;"
+                + "-fx-mark-color: #F8FAFC; -fx-background-radius: 7px;"
+                + "-fx-border-color: #3B5068; -fx-border-radius: 7px;");
+        combo.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.toString());
+                setTextFill(javafx.scene.paint.Color.web("#F8FAFC"));
+                setStyle("-fx-background-color: #24364D;");
+            }
+        });
+        combo.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.toString());
+                setTextFill(javafx.scene.paint.Color.web("#F8FAFC"));
+                setStyle("-fx-background-color: #24364D;");
+            }
+        });
     }
 
     private void styleSidebarRadio(RadioButton radio) {
